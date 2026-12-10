@@ -1,3 +1,5 @@
+[![Python CI](https://github.com/syed7-crypto/unihack-product-intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/syed7-crypto/unihack-product-intelligence/actions/workflows/ci.yml)
+[![Build and Sign Container & Zarf Package](https://github.com/syed7-crypto/unihack-product-intelligence/actions/workflows/release.yml/badge.svg)](https://github.com/syed7-crypto/unihack-product-intelligence/actions/workflows/release.yml)
 # UniHack Product Intelligence
 
 UniHack Product Intelligence enriches sparse catalogue rows and product documents into structured product data without turning plausible guesses into accepted facts. It is a hackathon MVP built around traceability, deterministic checks, and explicit human-review boundaries.
@@ -79,3 +81,13 @@ an unsafe automatic delivery. See [docs/BENCHMARK.md](docs/BENCHMARK.md) for
 the full benchmark context, latest timing, external-factor caveats, and
 runtime optimization roadmap. The latest supplied 10-row run took
 approximately **8 minutes 31 seconds**.
+
+## Air-Gapped Packaging & Supply Chain Verification
+
+This repository builds a containerized deployment (`k8s/deployment.yaml`) and packages it into an offline Zarf bundle (`zarf.yaml`) signed via keyless Sigstore/Cosign in GitHub Actions.
+
+### Verify the Signed Zarf Package
+```bash
+zarf package verify zarf-package-product-intelligence-amd64-0.1.0.tar.zst \
+  --certificate-identity-regexp="[https://github.com/syed7-crypto/unihack-product-intelligence/](https://github.com/syed7-crypto/unihack-product-intelligence/).*" \
+  --certificate-oidc-issuer="[https://token.actions.githubusercontent.com](https://token.actions.githubusercontent.com)"
