@@ -1,0 +1,53 @@
+name: Build and Sign Container
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ "v*" ]
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write # Grants temporary OIDC identity for keyless Sigstore signing
+
+jobs:
+  build-and-sign:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Cosign (Sigstore)
+        uses: sigstore/cosign-installer@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        id: build-and-push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/syed7-crypto/unihack-product-intelligence:latest
+            ghcr.io/syed7-crypto/unihack-product-intelligence:${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/syed7-crypto/unihack-product-intelligence
+
+      - name: Sign container image with Sigstore (Cosign)
+        run: |
+          cosign sign --yes \
+            ghcr.io/syed7-crypto/unihack-product-intelligence@${{ steps.build-and-push.outputs.digest }}
+
+      - name: Verify Sigstore signature
+        run: |
+          cosign verify \
+            --certificate-identity-regexp="https://github.com/syed7-crypto/unihack-product-intelligence/.*" \
+            --certificate-oidc-issuer="https://token.actions.githubusercontent.com" \
+            ghcr.io/syed7-crypto/unihack-product-intelligence@${{ steps.build-and-push.outputs.digest }}
