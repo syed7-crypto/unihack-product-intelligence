@@ -1,0 +1,16 @@
+kind: ZarfPackageConfig
+metadata:
+  name: product-intelligence
+  description: Air-gapped Zarf package for the Product Intelligence Streamlit service
+  version: 0.1.0
+
+components:
+  - name: product-intelligence-app
+    required: true
+    manifests:
+      - name: app-manifests
+        namespace: product-intelligence
+        files:
+          - k8s/deployment.yaml
+    images:
+      - ghcr.io/syed7-crypto/unihack-product-intelligence:latest

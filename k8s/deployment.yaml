@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: product-intelligence
+  labels:
+    app: product-intelligence
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: product-intelligence
+  template:
+    metadata:
+      labels:
+        app: product-intelligence
+    spec:
+      containers:
+        - name: product-intelligence
+          image: ghcr.io/syed7-crypto/unihack-product-intelligence:latest
+          ports:
+            - containerPort: 8501
+          env:
+            - name: GEMINI_API_KEY
+              value: "offline-demo-key"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: product-intelligence
+spec:
+  type: ClusterIP
+  selector:
+    app: product-intelligence
+  ports:
+    - port: 80
+      targetPort: 8501
